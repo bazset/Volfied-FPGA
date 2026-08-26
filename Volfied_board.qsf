@@ -1,0 +1,109 @@
+# ===========================================================================
+# Volfied_board.qsf - synthesis CHECK target for the Volfied board.
+#
+# TOP LEVEL IS volfied_top, NOT sys_top. This builds and checks the BOARD --
+# it elaborates every Volfied module together and lets quartus_map prove the
+# memories infer as block RAM. It is deliberately NOT a flashable RBF: that
+# needs an `emu` wrapper (the Volfied equivalent of Rbisland.sv) carrying the
+# MiSTer framework, OSD, screen_rotate and CRT Adjust, which does not exist
+# yet. Building this catches every board-level error before that wrapper is
+# written, which is the expensive half.
+#
+# ROT270. volfied.cpp's GAME() line is ROT270, handled by the framework's
+# screen_rotate in the emu wrapper -- the core itself outputs the native
+# 320x240 raster and knows nothing about rotation.
+#
+# WHAT IS EXCLUDED, and why it is not an oversight:
+#   pc080sn_*          there is NO tilemap chip in volfied.cpp
+#   jt51 / ym2151      Volfied is a YM2203, so JT03 is compiled instead
+#   ym_script_player   the Rainbow Islands sound workaround
+#   rbisland_*         Rainbow's board-level files
+# ===========================================================================
+
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CGXFC7C7F23C8
+set_global_assignment -name TOP_LEVEL_ENTITY volfied_top
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files_volfied_board
+set_global_assignment -name SEARCH_PATH rtl
+set_global_assignment -name VERILOG_MACRO "VOLFIED=1"
+
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_bus_decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_bitmap.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_cchip.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu68k_wrapper.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fx68k/fx68k.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fx68k/fx68kAlu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fx68k/uaddrPla.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_sound_wrapper.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_bus_decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/pc060ha_ciu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ym2203_wrapper.sv
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt03.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt03_acc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_acc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_csr.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_div.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_dout.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_cnt.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_comb.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_ctrl.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_final.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_pure.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_step.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_exprom.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_kon.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_lfo.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_logsin.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_mmr.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_mod.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_op.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_comb.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_dt.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_inc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_sum.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pm.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_reg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_reg_ch.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_rst.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sh.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sh24.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sh_rst.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_single_acc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sumch.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_timers.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_top.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_bus.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_cen.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_dcrm.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_dcrm2.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_div.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_dly.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_eg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_exp.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_mave.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_noise.v
+set_global_assignment -name VHDL_FILE rtl/t80/T80_Pack.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80_ALU.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80_MCode.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80_Reg.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80s.vhd
+# set_global_assignment -name SYSTEMVERILOG_FILE rtl/pll.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram_arbiter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/gfx_rom_loader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/pc090oj_renderer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_mnemonics.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_microcode.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_opdec.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_primitives.sv
+set_global_assignment -name VERILOG_FILE rtl/ika87ad/jttc0030cmd.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/video.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/audio_mixer.sv
+set_global_assignment -name SDC_FILE Rbisland.sdc
+set_global_assignment -name CDF_FILE jtag.cdf

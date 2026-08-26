@@ -1,0 +1,6 @@
+QUARTUS_VERSION = "17.0"
+
+# Revision name drives the output filenames, so this project produces
+# output_files_volfied/Volfied.rbf directly. The .mra's <rbf>Volfied</rbf>
+# matches it.
+PROJECT_REVISION = "Volfied"

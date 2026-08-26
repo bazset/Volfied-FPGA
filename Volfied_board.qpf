@@ -1,0 +1,10 @@
+QUARTUS_VERSION = "17.0"
+
+# Board-level synthesis CHECK only -- top level is volfied_top, not sys_top,
+# so this produces NO usable .rbf. It exists because it elaborates every
+# Volfied module and lets quartus_map prove the memories infer as block RAM in
+# about three minutes, which is the cheap way to catch the class of mistake
+# that otherwise costs a full ~90 minute fitter run to discover.
+#
+# The real, flashable build is Volfied.qpf / Volfied.qsf.
+PROJECT_REVISION = "Volfied_board"

@@ -1,0 +1,474 @@
+# ============================================================================
+# Volfied.qsf - Quartus project settings for the FLASHABLE Volfied core.
+#
+# This is the real build: TOP_LEVEL_ENTITY is sys_top (the MiSTer framework),
+# which instantiates this project's `emu` -- Volfied.sv -- which instantiates
+# rtl/volfied_top.sv. It produces output_files_volfied/Volfied.rbf, the file
+# mra/Volfied (World, rev 1) .mra already names in its <rbf>Volfied</rbf> tag.
+#
+# The board-level synthesis CHECK that used to live in this file is now
+# Volfied_board.qsf / .qpf. Keep using it: it elaborates the whole board and
+# proves block-RAM inference in about three minutes, where this project takes
+# far longer to reach the same news.
+#
+# THIS PROJECT AND Rbisland.qsf CANNOT BE MERGED. Both Rbisland.sv and
+# Volfied.sv define `module emu`, and a Quartus project may only have one.
+#
+# WHAT IS EXCLUDED FROM THE SOURCE LIST, and why none of it is an oversight:
+#   pc080sn_layer_renderer / gfx_read_arbiter2   no tilemap chip in volfied.cpp
+#   jt51 / ym2151_wrapper                        Volfied is a YM2203 -> JT03
+#   ym_script_player / sound_probe               Rainbow Islands' sound work
+#   rbisland_top / _bus_decoder / _cchip         the other board
+#   hiscore_nvram / hs_toast                     superseded -- this core uses
+#                                                rtl/volfied_hiscore.sv and
+#                                                rtl/hs_message.sv, which
+#                                                follow the Twin Hawk shape
+# ============================================================================
+
+# DE10-nano = Cyclone V SoC 5CSEBA6U23I7. Note this is NOT the 5CGXFC7C7F23C8
+# the board-check project targets: that one only has to elaborate and map and
+# never sees a pin, so its device choice does not matter. This one is fitted to
+# a real board and must match it.
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 100
+
+# sys_top.v (part of sys/) is the REAL physical top-level: it handles the board
+# pin assignments and instantiates this project's own `emu` (Volfied.sv)
+# internally. Setting this to `emu` would try to synthesize emu directly
+# against physical device pins, which cannot work -- HPS_BUS and friends are
+# wired internally by sys_top, not pin-assigned.
+set_global_assignment -name TOP_LEVEL_ENTITY sys_top
+
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 20.1.1
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files_volfied
+
+# Quartus produces a .sof by default; MiSTer loads .rbf. Without this the
+# Assembler finishes successfully and you simply never get an .rbf.
+set_global_assignment -name GENERATE_RBF_FILE ON
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 1
+set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+
+# ---- Sources -----------------------------------------------------------
+set_global_assignment -name SYSTEMVERILOG_FILE Volfied.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_bus_decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_bitmap.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_cchip.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/cpu68k_wrapper.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fx68k/fx68k.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fx68k/fx68kAlu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/fx68k/uaddrPla.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_sound_wrapper.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_bus_decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/pc060ha_ciu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ym2203_wrapper.sv
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt03.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt03_acc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_acc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_csr.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_div.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_dout.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_cnt.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_comb.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_ctrl.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_final.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_pure.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_eg_step.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_exprom.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_kon.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_lfo.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_logsin.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_mmr.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_mod.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_op.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_comb.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_dt.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_inc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pg_sum.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_pm.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_reg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_reg_ch.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_rst.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sh.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sh24.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sh_rst.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_single_acc.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_sumch.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_timers.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt12_top.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_bus.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_cen.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_dcrm.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_dcrm2.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_div.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_dly.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_eg.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_exp.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_mave.v
+set_global_assignment -name VERILOG_FILE rtl/jt03/jt49_noise.v
+set_global_assignment -name VHDL_FILE rtl/t80/T80_Pack.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80_ALU.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80_MCode.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80_Reg.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80.vhd
+set_global_assignment -name VHDL_FILE rtl/t80/T80s.vhd
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram_arbiter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/gfx_rom_loader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/pc090oj_renderer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_mnemonics.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_microcode.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_opdec.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ika87ad/IKA87AD_primitives.sv
+set_global_assignment -name VERILOG_FILE rtl/ika87ad/jttc0030cmd.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/video.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/audio_mixer.sv
+
+# CRT Adjust -- rmonic79/MiSTer-CRT-Adjust, vendored verbatim (GPLv3, author
+# Umberto Parisi). Core-side variant, so nothing under sys/ is modified. NOT in
+# the board-check project, because that one has no video output boundary to put
+# it at; the glue lives in Volfied.sv.
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/crt/crt_adjust.sv
+
+# Pause supporter panel. ROTATION AWARE, unlike Rainbow Islands' copy of the
+# same filename -- Volfied is ROT270 and ships with rotation ON, so the panel
+# is laid out in display space and the raster coordinate is mapped into it.
+# Instantiated in Volfied.sv, not in the board file, because the rotation
+# decode it needs lives at the wrapper level.
+#
+# Its font ROM is rtl/font8x8.hex, read by $readmemh at ELABORATION, so the
+# glyphs ship inside the .rbf -- regenerate with `python tools/build_font.py`
+# if the font changes. The path is relative to the project directory, which is
+# why SEARCH_PATH ./ below is load-bearing.
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/pause_overlay.sv
+
+# High score NVRAM. Window comes from MAME's hiscore.dat: one block, 38 bytes
+# at 0x100200, first byte 0x00, last 0x50. Follows rtl/twinhawk_hiscore.sv,
+# which is the current shape for this family -- notably it captures the
+# incoming .nvm OUTSIDE its reset branch, which is what the Rainbow Islands
+# hiscore_nvram.sv got wrong and why that core's high scores never worked.
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/volfied_hiscore.sv
+
+# High-score notification. Shares rtl/font8x8.hex with the pause panel, and
+# like it is laid out in display space so it survives ROT270.
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/hs_message.sv
+
+# High-score diagnostic panel, OSD-gated and Off by default. Publishes the
+# live values the save/restore path depends on so a failure can be read off
+# the screen rather than guessed at.
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/hs_debug.sv
+
+# The 48 MHz system PLL. Real Quartus IP Catalog hard-IP (rtl/pll.v +
+# rtl/pll/pll_0002.v), NOT the rtl/pll.sv placeholder -- sys_top REQUIRES
+# CLK_VIDEO to come from a genuine PLL output and rejects fabric logic with
+# "Error (15836): ... must be driven by a PLL's output clock".
+#
+# STATED EXPLICITLY, unlike in Rbisland.qsf where the same IP is picked up by
+# Quartus's IP auto-discovery. Relying on auto-discovery in a NEW project is a
+# good way to get "instantiates undefined entity pll" on the first build.
+set_global_assignment -name QIP_FILE rtl/pll.qip
+
+# ============================================================================
+# EVERYTHING BELOW THIS LINE IS SHARED WITH Rbisland.qsf, VERBATIM.
+#
+# Search paths, sys/sys.qip, the SDC, sys/sys.tcl, the device, and all 145 pin
+# location / IO-standard assignments. None of it is game-specific: it describes
+# the DE10-nano and the MiSTer framework. Rbisland.sdc is reused as-is because
+# it names no core-specific object -- it is derive_pll_clocks plus wildcarded
+# FX68K multicycle constraints, and this core has the same FX68K.
+#
+# The pin block in particular is not decorative. Without it Quartus compiles
+# cleanly, meets timing, produces an .rbf, and reports "No exact pin location
+# assignment(s) for 145 pins of 145 total pins" -- every I/O placed wherever
+# the fitter liked, so HDMI and SDRAM are wired to the wrong physical pins and
+# the display shows "no signal" while the core is internally perfect.
+# ============================================================================
+
+# fx68k.sv loads microrom.mem/nanorom.mem via relative-path $readmemb --
+# add its directory to the search path so both Quartus synthesis and any
+# simulator find them without copying them elsewhere.
+set_global_assignment -name SEARCH_PATH rtl/fx68k
+# rtl/ is on the search path so `include "game_config.svh"` resolves. Both
+# volfied_top.sv and volfied_bus_decoder.sv include it for the per-game
+# base-address table and the CFG_* traits (palette depth, sprite colour bank
+# width, C-chip clock).
+set_global_assignment -name SEARCH_PATH rtl
+set_global_assignment -name SEARCH_PATH ./
+
+# ---- MiSTer common framework: sys/sys.qip is the file that pulls in
+# ---- EVERY framework source (hps_io.sv, sd_card.sv, the pll_cfg/
+# ---- pll_hdmi/pll_audio stuff, etc) in one shot -- this line was left
+# ---- commented out from this project's very first skeleton (before a
+# ---- real sys/ ever existed to reference), and never got uncommented
+# ---- again once real compilation actually started, which is exactly
+# ---- why hps_io came back as "instantiates undefined entity": Quartus
+# ---- was never told to look at sys/ at all. Uncommented now that a
+# ---- real sys/ (copied from MiSTer-devel/Template_MiSTer) is expected
+# ---- to be present alongside this project -- see sys/README.md.
+
+set_global_assignment -name SDC_FILE Rbisland.sdc
+
+# ============================================================================
+# BOARD PIN ASSIGNMENTS -- THE FIX FOR "no signal"
+# ============================================================================
+# sys/sys.tcl and sys/sys_analog.tcl carry every DE10-nano pin location and
+# I/O standard (HDMI, SDRAM, HPS, analog video, audio). They are TCL, not
+# .qip, so they must be `source`d -- adding sys/sys.qip alone does NOT bring
+# them in.
+#
+# Without these lines Quartus compiled cleanly (0 errors, timing met, .rbf
+# produced) but reported:
+#
+#   Critical Warning (169085): No exact pin location assignment(s) for
+#   145 pins of 145 total pins.
+#
+# ALL 145 I/O pins were then placed at arbitrary physical locations, so the
+# HDMI transmitter, SDRAM and everything else were wired to whatever pins the
+# fitter happened to pick. That is why the display showed "no signal" on both
+# HDMI and CRT while the core itself was perfectly healthy internally -- the
+# video was being generated correctly and sent to the wrong physical pins.
+#
+# Confirmed against meathax/s32 and meathax/mrdo: neither contains a single
+# set_location_assignment, because both source these two scripts instead.
+# Resource savers used by meathax/s32 -- this design fits, but not with
+# much headroom, and neither feature is used here.
+set_global_assignment -name VERILOG_MACRO "MISTER_DISABLE_YC=1"
+set_global_assignment -name VERILOG_MACRO "MISTER_DISABLE_ALSA=1"
+# Framebuffer interface, required by screen rotation.
+#
+# sys_top.v:1790 wraps the FB_* connections to the emu instance in
+# `ifdef MISTER_FB. Volfied.sv declares those ports unconditionally, so this
+# macro and that port list must be added or removed together.
+set_global_assignment -name VERILOG_MACRO "MISTER_FB=1"
+
+source sys/sys.tcl
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CSEBA6U23I7
+set_global_assignment -name DEVICE_FILTER_PACKAGE UFBGA
+set_global_assignment -name DEVICE_FILTER_PIN_COUNT 672
+set_global_assignment -name DEVICE_FILTER_SPEED_GRADE 7
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_CONVST
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_SCK
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_SDI
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_SDO
+set_location_assignment PIN_U9 -to ADC_CONVST
+set_location_assignment PIN_V10 -to ADC_SCK
+set_location_assignment PIN_AC4 -to ADC_SDI
+set_location_assignment PIN_AD4 -to ADC_SDO
+set_location_assignment PIN_U14 -to IO_SCL
+set_location_assignment PIN_AG9 -to IO_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to IO_S*
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to IO_S*
+set_instance_assignment -name CURRENT_STRENGTH_NEW "MAXIMUM CURRENT" -to IO_S*
+set_location_assignment PIN_AF17 -to USER_IO[6]
+set_location_assignment PIN_AF15 -to USER_IO[5]
+set_location_assignment PIN_AG16 -to USER_IO[4]
+set_location_assignment PIN_AH11 -to USER_IO[3]
+set_location_assignment PIN_AH12 -to USER_IO[2]
+set_location_assignment PIN_AH9 -to USER_IO[1]
+set_location_assignment PIN_AG11 -to USER_IO[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to USER_IO[*]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to USER_IO[*]
+set_instance_assignment -name CURRENT_STRENGTH_NEW "MAXIMUM CURRENT" -to USER_IO[*]
+set_location_assignment PIN_AH7 -to SDCD_SPDIF
+set_instance_assignment -name CURRENT_STRENGTH_NEW "MAXIMUM CURRENT" -to SDCD_SPDIF
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SDCD_SPDIF
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDCD_SPDIF
+set_location_assignment PIN_Y11 -to SDRAM_A[0]
+set_location_assignment PIN_AA26 -to SDRAM_A[1]
+set_location_assignment PIN_AA13 -to SDRAM_A[2]
+set_location_assignment PIN_AA11 -to SDRAM_A[3]
+set_location_assignment PIN_W11 -to SDRAM_A[4]
+set_location_assignment PIN_Y19 -to SDRAM_A[5]
+set_location_assignment PIN_AB23 -to SDRAM_A[6]
+set_location_assignment PIN_AC23 -to SDRAM_A[7]
+set_location_assignment PIN_AC22 -to SDRAM_A[8]
+set_location_assignment PIN_C12 -to SDRAM_A[9]
+set_location_assignment PIN_AB26 -to SDRAM_A[10]
+set_location_assignment PIN_AD17 -to SDRAM_A[11]
+set_location_assignment PIN_D12 -to SDRAM_A[12]
+set_location_assignment PIN_Y17 -to SDRAM_BA[0]
+set_location_assignment PIN_AB25 -to SDRAM_BA[1]
+set_location_assignment PIN_V12 -to SDRAM_DQ[0]
+set_location_assignment PIN_E8 -to SDRAM_DQ[1]
+set_location_assignment PIN_D11 -to SDRAM_DQ[2]
+set_location_assignment PIN_W12 -to SDRAM_DQ[3]
+set_location_assignment PIN_AH13 -to SDRAM_DQ[4]
+set_location_assignment PIN_D8 -to SDRAM_DQ[5]
+set_location_assignment PIN_AH14 -to SDRAM_DQ[6]
+set_location_assignment PIN_AF7 -to SDRAM_DQ[7]
+set_location_assignment PIN_AE24 -to SDRAM_DQ[8]
+set_location_assignment PIN_AD23 -to SDRAM_DQ[9]
+set_location_assignment PIN_AE6 -to SDRAM_DQ[10]
+set_location_assignment PIN_AE23 -to SDRAM_DQ[11]
+set_location_assignment PIN_AG14 -to SDRAM_DQ[12]
+set_location_assignment PIN_AD5 -to SDRAM_DQ[13]
+set_location_assignment PIN_AF4 -to SDRAM_DQ[14]
+set_location_assignment PIN_AH3 -to SDRAM_DQ[15]
+set_location_assignment PIN_AG13 -to SDRAM_DQML
+set_location_assignment PIN_AF13 -to SDRAM_DQMH
+set_location_assignment PIN_AD20 -to SDRAM_CLK
+set_location_assignment PIN_AG10 -to SDRAM_CKE
+set_location_assignment PIN_AA19 -to SDRAM_nWE
+set_location_assignment PIN_AA18 -to SDRAM_nCAS
+set_location_assignment PIN_Y18 -to SDRAM_nCS
+set_location_assignment PIN_W14 -to SDRAM_nRAS
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SDRAM_*
+set_instance_assignment -name CURRENT_STRENGTH_NEW "MAXIMUM CURRENT" -to SDRAM_*
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to SDRAM_*
+set_instance_assignment -name FAST_OUTPUT_ENABLE_REGISTER ON -to SDRAM_DQ[*]
+set_instance_assignment -name FAST_INPUT_REGISTER ON -to SDRAM_DQ[*]
+set_instance_assignment -name ALLOW_SYNCH_CTRL_USAGE OFF -to *|SDRAM_*
+set_location_assignment PIN_AE15 -to SD_SPI_CS
+set_location_assignment PIN_AH8 -to SD_SPI_MISO
+set_location_assignment PIN_AG8 -to SD_SPI_CLK
+set_location_assignment PIN_U13 -to SD_SPI_MOSI
+set_instance_assignment -name CURRENT_STRENGTH_NEW "MAXIMUM CURRENT" -to SD_SPI*
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SD_SPI*
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SD_SPI*
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to FPGA_CLK1_50
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to FPGA_CLK2_50
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to FPGA_CLK3_50
+set_location_assignment PIN_V11 -to FPGA_CLK1_50
+set_location_assignment PIN_Y13 -to FPGA_CLK2_50
+set_location_assignment PIN_E11 -to FPGA_CLK3_50
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HDMI_I2C_*
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HDMI_I2S
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HDMI_LRCLK
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HDMI_MCLK
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HDMI_SCLK
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HDMI_TX_*
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to HDMI_TX_D[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to HDMI_TX_DE
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to HDMI_TX_HS
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to HDMI_TX_VS
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to HDMI_TX_CLK
+set_location_assignment PIN_U10 -to HDMI_I2C_SCL
+set_location_assignment PIN_AA4 -to HDMI_I2C_SDA
+set_location_assignment PIN_T13 -to HDMI_I2S
+set_location_assignment PIN_T11 -to HDMI_LRCLK
+set_location_assignment PIN_U11 -to HDMI_MCLK
+set_location_assignment PIN_T12 -to HDMI_SCLK
+set_location_assignment PIN_AG5 -to HDMI_TX_CLK
+set_location_assignment PIN_AD19 -to HDMI_TX_DE
+set_location_assignment PIN_AD12 -to HDMI_TX_D[0]
+set_location_assignment PIN_AE12 -to HDMI_TX_D[1]
+set_location_assignment PIN_W8 -to HDMI_TX_D[2]
+set_location_assignment PIN_Y8 -to HDMI_TX_D[3]
+set_location_assignment PIN_AD11 -to HDMI_TX_D[4]
+set_location_assignment PIN_AD10 -to HDMI_TX_D[5]
+set_location_assignment PIN_AE11 -to HDMI_TX_D[6]
+set_location_assignment PIN_Y5 -to HDMI_TX_D[7]
+set_location_assignment PIN_AF10 -to HDMI_TX_D[8]
+set_location_assignment PIN_Y4 -to HDMI_TX_D[9]
+set_location_assignment PIN_AE9 -to HDMI_TX_D[10]
+set_location_assignment PIN_AB4 -to HDMI_TX_D[11]
+set_location_assignment PIN_AE7 -to HDMI_TX_D[12]
+set_location_assignment PIN_AF6 -to HDMI_TX_D[13]
+set_location_assignment PIN_AF8 -to HDMI_TX_D[14]
+set_location_assignment PIN_AF5 -to HDMI_TX_D[15]
+set_location_assignment PIN_AE4 -to HDMI_TX_D[16]
+set_location_assignment PIN_AH2 -to HDMI_TX_D[17]
+set_location_assignment PIN_AH4 -to HDMI_TX_D[18]
+set_location_assignment PIN_AH5 -to HDMI_TX_D[19]
+set_location_assignment PIN_AH6 -to HDMI_TX_D[20]
+set_location_assignment PIN_AG6 -to HDMI_TX_D[21]
+set_location_assignment PIN_AF9 -to HDMI_TX_D[22]
+set_location_assignment PIN_AE8 -to HDMI_TX_D[23]
+set_location_assignment PIN_T8 -to HDMI_TX_HS
+set_location_assignment PIN_AF11 -to HDMI_TX_INT
+set_location_assignment PIN_V13 -to HDMI_TX_VS
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[1]
+set_location_assignment PIN_AH17 -to KEY[0]
+set_location_assignment PIN_AH16 -to KEY[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[4]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[5]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[6]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[7]
+set_location_assignment PIN_W15 -to LED[0]
+set_location_assignment PIN_AA24 -to LED[1]
+set_location_assignment PIN_V16 -to LED[2]
+set_location_assignment PIN_V15 -to LED[3]
+set_location_assignment PIN_AF26 -to LED[4]
+set_location_assignment PIN_AE26 -to LED[5]
+set_location_assignment PIN_Y16 -to LED[6]
+set_location_assignment PIN_AA23 -to LED[7]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[3]
+set_location_assignment PIN_Y24 -to SW[0]
+set_location_assignment PIN_W24 -to SW[1]
+set_location_assignment PIN_W21 -to SW[2]
+set_location_assignment PIN_W20 -to SW[3]
+set_hps_location_assignment HPSINTERFACEPERIPHERALSPIMASTER_X52_Y72_N111 -to spi
+set_hps_location_assignment HPSINTERFACEPERIPHERALUART_X52_Y67_N111 -to uart
+set_hps_location_assignment HPSINTERFACEPERIPHERALI2C_X52_Y60_N111 -to hdmi_i2c
+set_global_assignment -name PRE_FLOW_SCRIPT_FILE "quartus_sh:sys/build_id.tcl"
+set_global_assignment -name CDF_FILE jtag.cdf
+set_global_assignment -name QIP_FILE sys/sys.qip
+source sys/sys_analog.tcl
+set_location_assignment PIN_AF25 -to SDIO_DAT[0]
+set_location_assignment PIN_AF23 -to SDIO_DAT[1]
+set_location_assignment PIN_AD26 -to SDIO_DAT[2]
+set_location_assignment PIN_AF28 -to SDIO_DAT[3]
+set_location_assignment PIN_AF27 -to SDIO_CMD
+set_location_assignment PIN_AH26 -to SDIO_CLK
+set_instance_assignment -name CURRENT_STRENGTH_NEW "MAXIMUM CURRENT" -to SDIO_*
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SDIO_*
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDIO_DAT[*]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDIO_CMD
+set_location_assignment PIN_AE17 -to VGA_R[0]
+set_location_assignment PIN_AE20 -to VGA_R[1]
+set_location_assignment PIN_AF20 -to VGA_R[2]
+set_location_assignment PIN_AH18 -to VGA_R[3]
+set_location_assignment PIN_AH19 -to VGA_R[4]
+set_location_assignment PIN_AF21 -to VGA_R[5]
+set_location_assignment PIN_AE19 -to VGA_G[0]
+set_location_assignment PIN_AG15 -to VGA_G[1]
+set_location_assignment PIN_AF18 -to VGA_G[2]
+set_location_assignment PIN_AG18 -to VGA_G[3]
+set_location_assignment PIN_AG19 -to VGA_G[4]
+set_location_assignment PIN_AG20 -to VGA_G[5]
+set_location_assignment PIN_AG21 -to VGA_B[0]
+set_location_assignment PIN_AA20 -to VGA_B[1]
+set_location_assignment PIN_AE22 -to VGA_B[2]
+set_location_assignment PIN_AF22 -to VGA_B[3]
+set_location_assignment PIN_AH23 -to VGA_B[4]
+set_location_assignment PIN_AH21 -to VGA_B[5]
+set_location_assignment PIN_AH22 -to VGA_HS
+set_location_assignment PIN_AG24 -to VGA_VS
+set_location_assignment PIN_AH27 -to VGA_EN
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to VGA_EN
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_*
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to VGA_*
+set_location_assignment PIN_AC24 -to AUDIO_L
+set_location_assignment PIN_AE25 -to AUDIO_R
+set_location_assignment PIN_AG26 -to AUDIO_SPDIF
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to AUDIO_*
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to AUDIO_*
+set_location_assignment PIN_Y15 -to LED_USER
+set_location_assignment PIN_AA15 -to LED_HDD
+set_location_assignment PIN_AG28 -to LED_POWER
+set_location_assignment PIN_AH24 -to BTN_USER
+set_location_assignment PIN_AG25 -to BTN_OSD
+set_location_assignment PIN_AG23 -to BTN_RESET
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED_*
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to BTN_*
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to BTN_*
+
+set_global_assignment -name LAST_QUARTUS_VERSION "17.0.2 Lite Edition"
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
